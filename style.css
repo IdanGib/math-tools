@@ -26,11 +26,11 @@
 }
 
 /* --across is how many squares fit across the screen: 13 make 2 links in a row, 19 make 3, 25 make 4, 31 make 5.
-   21 fit down a computer screen, which is the title and two rows of links. Whole pixels keep the lines sharp. */
+   19 fit down a computer screen, which is the title and two rows of links. Whole pixels keep the lines sharp. */
 @supports (width: round(down, 1px, 1px)) {
   :root {
     --across: 13;
-    --u: clamp(24px, round(down, min(100vw / var(--across), 100svh / 21), 1px), 72px);
+    --u: clamp(24px, round(down, min(100vw / var(--across), 100svh / 19), 1px), 72px);
     --rule: max(1px, round(0.03 * var(--u), 1px));
   }
 
@@ -71,23 +71,39 @@ body {
   text-align: center;
 }
 
-/* The logo, 3 squares wide. */
-.mark {
-  display: block;
-  width: calc(3 * var(--u));
-  height: calc(3 * var(--u));
-  margin: 0 auto var(--u);
+/* The logo and the title, side by side: 15 squares wide, or 11 on a phone, where each word gets its own line. */
+header {
+  display: flex;
+  gap: var(--u);
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--u);
 }
 
-/* One letter in each square, on one line. */
+.mark {
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+}
+
 h1 {
+  display: flex;
+  gap: var(--u);
+  font-size: calc(0.92 * var(--u));
+  font-weight: 600;
+}
+
+@media (max-width: 599.98px) {
+  h1 {
+    flex-direction: column;
+  }
+}
+
+/* One letter in each square. */
+.word {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--u);
-  justify-content: center;
-  margin-bottom: var(--u);
-  font-size: calc(0.92 * var(--u));
-  font-weight: 600;
+  justify-content: start;
 }
 
 /* Each link is 5 squares wide with 1 between, up to 5 in a row. */

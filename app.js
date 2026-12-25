@@ -4,13 +4,18 @@ const message = document.querySelector("#message");
 
 // One letter in each square. Screen readers still read the whole title.
 title.ariaLabel = title.textContent;
-title.replaceChildren(
-  ...Array.from(title.textContent, (letter) => {
+title.replaceChildren(...title.textContent.split(" ").map(wordSquares));
+
+function wordSquares(text) {
+  const word = document.createElement("span");
+  word.className = "word";
+  for (const letter of text) {
     const square = document.createElement("span");
     square.textContent = letter;
-    return square;
-  }),
-);
+    word.append(square);
+  }
+  return word;
+}
 
 // The icons that a site's page names, the sharpest first.
 // Works for sites that let other pages read them, as GitHub Pages does.
