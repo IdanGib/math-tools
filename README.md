@@ -32,6 +32,10 @@ npx serve
 
 Opening `index.html` as a file doesn't work, because browsers don't let such a page read `config.json`.
 
+## Change the design
+
+After changing `style.css` or `app.js`, raise the `?v=` number of both in `index.html`. Browsers keep old copies of these files for a while, and the new number makes them load the new ones together.
+
 ## Publish
 
 In the repository's settings, under **Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`.
