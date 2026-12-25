@@ -1,0 +1,164 @@
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-hebrew.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/* The page is a sheet of squared paper, and --u is the side of one square.
+   Every size below is a whole number of squares, so everything sits on the lines. */
+:root {
+  --u: 24px;
+  --rule: 1px;
+  --ink: #1c1850;
+  --line: #dbe6f7;
+  --tint: #edf3fc;
+  --paper: #ffffff;
+}
+
+/* --across is how many squares fit across the screen: 13 make 2 links in a row, 19 make 3, 25 make 4, 31 make 5.
+   21 fit down a computer screen, which is the title and two rows of links. Whole pixels keep the lines sharp. */
+@supports (width: round(down, 1px, 1px)) {
+  :root {
+    --across: 13;
+    --u: clamp(24px, round(down, min(100vw / var(--across), 100svh / 21), 1px), 72px);
+    --rule: max(1px, round(0.03 * var(--u), 1px));
+  }
+
+  @media (min-width: 600px) {
+    :root {
+      --across: 19;
+    }
+  }
+
+  @media (min-width: 900px) {
+    :root {
+      --across: 25;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    :root {
+      --across: 31;
+    }
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  padding-block: calc(2 * var(--u)) calc(3 * var(--u));
+  color: var(--ink);
+  background:
+    linear-gradient(var(--line) var(--rule), transparent var(--rule)) center top / var(--u) var(--u),
+    linear-gradient(90deg, var(--line) var(--rule), transparent var(--rule)) center top / var(--u) var(--u),
+    var(--paper);
+  font: 500 calc(0.56 * var(--u)) / var(--u) "Fredoka", ui-rounded, system-ui, sans-serif;
+  text-align: center;
+}
+
+/* The logo, 3 squares wide. */
+.mark {
+  display: block;
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+  margin: 0 auto var(--u);
+}
+
+/* One letter in each square, on one line. */
+h1 {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--u);
+  justify-content: center;
+  margin-bottom: var(--u);
+  font-size: calc(0.92 * var(--u));
+  font-weight: 600;
+}
+
+/* Each link is 5 squares wide with 1 between, up to 5 in a row. */
+#links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(5 * var(--u)));
+  gap: var(--u);
+  justify-content: center;
+  max-width: calc(29 * var(--u));
+  margin-inline: auto;
+  list-style: none;
+}
+
+#links a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  text-wrap: balance;
+  border-radius: calc(1.125 * var(--u));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.square {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--tint);
+  border-radius: calc(1.125 * var(--u));
+  transition: scale 0.15s;
+}
+
+.square img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.square img.small {
+  width: calc(2 * var(--u));
+  height: calc(2 * var(--u));
+  object-fit: contain;
+}
+
+/* The first letter of the name, when the site has no icon. */
+.square.letter {
+  color: var(--paper);
+  background: var(--ink);
+  font-size: calc(3 * var(--u));
+  font-weight: 600;
+}
+
+#links a:active .square {
+  scale: 0.95;
+}
+
+#links a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  #links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square {
+    transition: none;
+  }
+}
