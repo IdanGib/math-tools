@@ -71,7 +71,7 @@ body {
   text-align: center;
 }
 
-/* The logo and the title, side by side: 15 squares wide, or 11 on a phone, where each word gets its own line. */
+/* The logo and the title on one line: 13 squares wide, or 11 on a phone, as wide as two links. */
 header {
   display: flex;
   gap: var(--u);
@@ -85,25 +85,28 @@ header {
   height: calc(3 * var(--u));
 }
 
+/* The letters are one square tall. */
 h1 {
-  display: flex;
-  gap: var(--u);
-  font-size: calc(0.92 * var(--u));
+  font-size: calc(1.59 * var(--u));
   font-weight: 600;
+  line-height: var(--u);
+  white-space: nowrap;
+  translate: 0 -0.07em; /* centers the letters on the logo */
 }
 
 @media (max-width: 599.98px) {
-  h1 {
-    flex-direction: column;
+  header {
+    gap: calc(0.5 * var(--u));
   }
-}
 
-/* One letter in each square. */
-.word {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--u);
-  justify-content: start;
+  .mark {
+    width: calc(2 * var(--u));
+    height: calc(2 * var(--u));
+  }
+
+  h1 {
+    font-size: calc(1.5 * var(--u));
+  }
 }
 
 /* Each link is 5 squares wide with 1 between, up to 5 in a row. */
