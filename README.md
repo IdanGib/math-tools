@@ -42,11 +42,11 @@ In the repository's settings, under **Pages**, choose **Deploy from a branch**, 
 
 ## Brand
 
-`brand/` has the images of this site only: the logo (`mark.svg`), the icon in every size, and `og-image.png`, the picture shown when the address is shared. The logo is the four signs, each in its own square.
+`brand/` has the images of this site only: the logo (`mark.svg`), the icon in every size, and `og-image.png`, the picture shown when the address is shared. The logo is the four signs, each in its own square. The icon is the logo on white squared paper.
 
 | Role | Hex |
 | --- | --- |
-| Text and icon background | `#1C1850` |
+| Text and signs | `#1C1850` |
 | Plus | `#45E3C8` |
 | Minus | `#DCC6FF` |
 | Times | `#FFD477` |
