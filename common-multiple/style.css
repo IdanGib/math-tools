@@ -1,0 +1,508 @@
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-hebrew.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/* The first number is blue and the second yellow, and they make green where they meet.
+   Green is only for the correct answer. Any bigger common multiple is coral. */
+:root {
+  color-scheme: light;
+  --column: #38c6f4;
+  --row: #ffd83a;
+  --correct: #3fd284;
+  --not-smallest: #ff9d8f;
+  --ground: #0f2540;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  color: var(--ground);
+  background: #fff;
+  font: 500 17px / 1.35 "Fredoka", ui-rounded, system-ui, sans-serif;
+}
+
+button {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.for-screen-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+noscript {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 16px;
+  text-align: center;
+  background: #fff;
+}
+
+/* ---------- layout: the panel above the board, or beside it on a wide screen ---------- */
+
+.app {
+  height: 100%;
+  container: app / size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.layout {
+  --board: min(100cqw - 28px, 100cqh - 330px);
+  --tile: min(29cqw, 14cqh, 120px); /* the height of a number's tile */
+  --below: 22px;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100cqh;
+}
+
+/* Squared paper, in faint lines of the text's color. */
+.paper {
+  --line: color-mix(in srgb, currentColor 7%, transparent);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-position: center top;
+  background-size: calc(var(--board) / 11) calc(var(--board) / 11);
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 12px 14px 18px;
+  color: #fff;
+  text-align: center;
+  background-color: var(--ground);
+  border-radius: 0 0 36px 36px;
+}
+
+.field {
+  display: grid;
+  place-items: center;
+  padding: 20px 0 var(--below);
+  overflow: clip; /* a sheet that bounces past the edge adds no scrollbar */
+}
+
+/* ---------- panel ---------- */
+
+h1 {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hint {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.edit {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: rgb(255 255 255 / 0.15);
+  border-radius: 50%;
+}
+
+.edit svg {
+  width: 25px;
+  height: 25px;
+}
+
+.numbers {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: min(100%, var(--tile) * 2.9);
+  height: var(--tile);
+}
+
+.column {
+  --own: var(--column);
+}
+
+.row {
+  --own: var(--row);
+}
+
+.number {
+  display: flex;
+  gap: 0.16em;
+  align-items: center;
+  justify-content: center;
+  color: var(--own);
+  font-size: calc(var(--tile) * 0.56);
+  font-weight: 600;
+  line-height: 1;
+  direction: ltr;
+  background: color-mix(in srgb, var(--own) 16%, var(--ground));
+  border-radius: calc(var(--tile) * 0.27);
+  cursor: default;
+  transition: background 0.2s, color 0.2s, opacity 0.16s;
+  -webkit-touch-callout: none;
+}
+
+.number.long {
+  font-size: calc(var(--tile) * 0.46);
+}
+
+.number svg {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+.number:not(.next) svg {
+  display: none;
+}
+
+/* The number to add next. */
+.number.next {
+  color: var(--ground);
+  background: var(--own);
+  cursor: pointer;
+  animation: call 1.4s ease-in-out infinite;
+}
+
+@keyframes call {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7);
+  }
+
+  55% {
+    box-shadow: 0 0 0 9px rgb(255 255 255 / 0);
+  }
+}
+
+/* The number that is being written. */
+.number.writing {
+  color: var(--ground);
+  background: #fff;
+}
+
+.number.writing span {
+  padding: 0 0.1em 0.04em;
+  border-bottom: 0.09em solid var(--own);
+}
+
+.answer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ground);
+  font-size: calc(var(--tile) * 0.72);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--correct);
+  border-radius: calc(var(--tile) * 0.3);
+  scale: 0;
+  pointer-events: none;
+}
+
+.answer.not-smallest {
+  background: var(--not-smallest);
+}
+
+.numbers.answered .number {
+  opacity: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.actions button {
+  height: 48px;
+  padding: 0 26px;
+  font-size: 19px;
+  background: rgb(255 255 255 / 0.15);
+  border-radius: 24px;
+}
+
+.edit:hover,
+.actions button:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+/* ---------- number pad ---------- */
+
+.pad {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(290px, 100% - 24px);
+  padding: 12px;
+  color: var(--ground);
+  direction: ltr;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  translate: -50%;
+}
+
+.pad button {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  font-size: 25px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--ground) 8%, #fff);
+  border-radius: 15px;
+}
+
+.pad button:hover {
+  background: color-mix(in srgb, var(--ground) 16%, #fff);
+}
+
+.pad .done,
+.pad .done:hover {
+  color: #fff;
+  font-size: 20px;
+  background: var(--ground);
+}
+
+.pad svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- board ---------- */
+
+.board {
+  position: relative;
+  width: var(--board);
+  height: var(--board);
+  direction: ltr;
+  container-type: inline-size;
+  cursor: grab;
+  touch-action: none;
+}
+
+.board:active {
+  cursor: grabbing;
+}
+
+.board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board text {
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.sheet {
+  fill: color-mix(in srgb, var(--correct) 38%, #fff);
+  transition: fill 0.25s;
+}
+
+.sheet.correct {
+  fill: var(--correct);
+}
+
+.sheet.not-smallest {
+  fill: var(--not-smallest);
+}
+
+.corner-answer {
+  fill: var(--correct);
+}
+
+.corner-answer.not-smallest {
+  fill: var(--not-smallest);
+}
+
+/* A new tile shows in the color of its number, and then joins the sheet. */
+.added {
+  opacity: 0;
+}
+
+.added.new {
+  animation: join 1.25s ease-in;
+}
+
+@keyframes join {
+  0%,
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.cells {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+.cells button,
+.cells span {
+  color: transparent;
+  font-size: 4.7cqw;
+  font-weight: 600;
+  line-height: 1;
+  transition: color 0.25s;
+}
+
+.cells button {
+  border-radius: 3cqw;
+  cursor: inherit;
+}
+
+.cells span {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/* The multiples that the sheet has reached. */
+.cells .reached {
+  color: var(--ground);
+}
+
+.cells button:focus-visible {
+  outline: 0.8cqw solid var(--ground);
+  outline-offset: -0.8cqw;
+}
+
+/* ---------- other screens ---------- */
+
+@container app (max-height: 700px) {
+  .layout {
+    --board: min(100cqw - 28px, 100cqh - 262px);
+    --tile: min(21cqw, 76px);
+    --below: 12px;
+  }
+
+  .panel {
+    gap: 4px;
+    padding: 8px 12px 12px;
+    border-radius: 0 0 24px 24px;
+  }
+
+  .field {
+    padding-top: 12px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  .hint {
+    font-size: 17px;
+  }
+
+  .actions button {
+    height: 44px;
+    font-size: 17px;
+  }
+}
+
+@container app ((min-aspect-ratio: 1/1) and (min-width: 640px)) or (min-aspect-ratio: 8/5) {
+  .layout {
+    --board: min(100cqh - 56px, 54cqw);
+    --tile: min(11cqw, 24cqh, 140px);
+    --below: 0px;
+    grid-template: 100cqh / minmax(0, 1fr) auto;
+  }
+
+  .panel {
+    gap: min(4.5cqh, 38px);
+    justify-content: center;
+    border-radius: 0;
+  }
+
+  .field {
+    padding: 0 max(24px, 3cqw);
+  }
+
+  h1 {
+    font-size: max(24px, 2.9cqw);
+  }
+
+  .hint {
+    font-size: max(17px, 1.7cqw);
+  }
+}
+
+/* A phone on its side: the pad goes over the board, so the number stays in view. */
+@container app (max-height: 560px) and (min-aspect-ratio: 8/5) {
+  .pad {
+    right: calc(100% + 20px);
+    left: auto;
+    width: 270px;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
