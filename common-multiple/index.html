@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>כפולה משותפת</title>
+  <meta name="description" content="מוצאים את הכפולה המשותפת הקטנה ביותר של שני מספרים: מוסיפים לצד הקצר, עד שיוצא ריבוע">
+  <meta name="theme-color" content="#0f2540">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="כפולה משותפת">
+  <meta property="og:description" content="מוסיפים לצד הקצר, עד שיוצא ריבוע">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/fredoka-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=1">
+  <script src="app.js?v=1" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <main class="layout">
+      <section class="panel paper">
+        <button class="edit" id="edit" type="button" aria-label="לבחור מספרים" title="לבחור מספרים">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.8L16 4.4a2.2 2.2 0 0 1 3.2 0l.4.4a2.2 2.2 0 0 1 0 3.2L8.8 18.8z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </button>
+        <h1>כפולה משותפת</h1>
+        <p class="hint" id="hint"></p>
+
+        <!-- The two numbers. The one to add next is lit, and the answer covers both. -->
+        <div class="numbers" id="numbers">
+          <button class="number column" id="add-a" type="button">
+            <span id="number-a"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--ground)"/><path d="M12 6.5V17.5M6.5 12H17.5" stroke="var(--own)" stroke-width="3" stroke-linecap="round"/></svg>
+          </button>
+          <button class="number row" id="add-b" type="button">
+            <span id="number-b"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--ground)"/><path d="M12 6.5V17.5M6.5 12H17.5" stroke="var(--own)" stroke-width="3" stroke-linecap="round"/></svg>
+          </button>
+          <span class="answer" id="answer"></span>
+        </div>
+
+        <div class="actions">
+          <button id="show" type="button">להראות לי</button>
+          <button id="restart" type="button">מהתחלה</button>
+        </div>
+        <p class="for-screen-readers" id="status" role="status"></p>
+
+        <div class="pad" id="pad" role="group" aria-label="כתיבת מספר מ־1 עד 100" hidden>
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="Backspace" aria-label="למחוק">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5H20v14H8.5L3 12zM11.5 9.5l5 5M16.5 9.5l-5 5"/></svg>
+          </button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="Enter" class="done" id="done">
+            <span id="done-next">הבא</span>
+            <svg id="done-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="field paper">
+        <!-- 110 units each way: 10 for the headers, and 100 for the board. -->
+        <div class="board" id="board" role="group" aria-label="לוח: רוחב למעלה, גובה בצד">
+          <svg viewBox="0 0 110 110" aria-hidden="true">
+            <clipPath id="on-sheet"><use href="#sheet"/></clipPath>
+            <clipPath id="in-column-header"><rect x="10.3" y="0.6" width="99.4" height="8.8" rx="4.4"/></clipPath>
+            <clipPath id="in-row-header"><rect x="0.6" y="10.3" width="8.8" height="99.4" rx="4.4"/></clipPath>
+            <rect x="10.3" y="10.3" width="99.4" height="99.4" rx="4.4" fill="#fff"/>
+            <g fill="none" stroke="var(--ground)">
+              <path id="units" stroke-opacity="0.07" stroke-width="0.25"/>
+              <path id="column-lines" stroke-opacity="0.15"/>
+              <path id="row-lines" stroke-opacity="0.15"/>
+            </g>
+            <g clip-path="url(#in-column-header)">
+              <rect x="10" width="100" height="10" fill="var(--column)" opacity="0.25"/>
+              <rect id="column-fill" x="10" height="10" fill="var(--column)"/>
+              <path id="column-cuts" stroke="#fff"/>
+            </g>
+            <g clip-path="url(#in-row-header)">
+              <rect y="10" width="10" height="100" fill="var(--row)" opacity="0.3"/>
+              <rect id="row-fill" y="10" width="10" fill="var(--row)"/>
+              <path id="row-cuts" stroke="#fff"/>
+            </g>
+            <!-- The square to fill, as long as the longer side. -->
+            <rect id="goal" x="10.3" y="10.3" rx="4.4" fill="var(--correct)" fill-opacity="0.1" stroke="var(--ground)" stroke-opacity="0.6" stroke-width="0.8" stroke-dasharray="2.2 2" stroke-linecap="round"/>
+            <path id="sheet" class="sheet"/>
+            <g clip-path="url(#on-sheet)">
+              <rect id="added" class="added" visibility="hidden"/>
+              <g fill="none" stroke="var(--ground)">
+                <path id="units-on-sheet" stroke-opacity="0.12" stroke-width="0.25"/>
+                <path id="column-lines-on-sheet" stroke-opacity="0.5"/>
+                <path id="row-lines-on-sheet" stroke-opacity="0.5"/>
+              </g>
+            </g>
+          </svg>
+          <div class="cells" id="cells"></div>
+          <svg viewBox="0 0 110 110" aria-hidden="true">
+            <g id="column-marker"><circle r="5.6" fill="var(--ground)"/><text id="width" y="2.05" fill="var(--column)"></text></g>
+            <g id="row-marker"><circle r="5.6" fill="var(--ground)"/><text id="height" y="2.05" fill="var(--row)"></text></g>
+            <g id="corner">
+              <circle id="corner-drop" r="6.6" fill="var(--ground)"/>
+              <path id="corner-arrow" d="M-2.7 0H2.7M0.4 -2.4L2.8 0 0.4 2.4" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              <text id="corner-answer" class="corner-answer" y="2.4"></text>
+            </g>
+          </svg>
+        </div>
+      </section>
+    </main>
+  </div>
+  <noscript>כדי להשתמש בכלי צריך להפעיל JavaScript בדפדפן.</noscript>
+</body>
+</html>

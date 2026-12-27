@@ -24,6 +24,12 @@ To choose the icon yourself, add `"icon"` with an image's address.
 
 The squares appear in the order of the list.
 
+## Apps in this repository
+
+A tool can also live here, in a folder of its own that holds everything it needs, so it can move to its own repository at any time. It gets a link in `config.json` like any other site.
+
+- [`common-multiple/`](common-multiple/README.md): finds the least common multiple of two numbers
+
 ## Run it locally
 
 ```sh
